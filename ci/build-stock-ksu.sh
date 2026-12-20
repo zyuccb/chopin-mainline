@@ -40,7 +40,7 @@ TC_STAGE="$ROOT/toolchain-src"
 rm -rf "$TC_STAGE"
 mkdir -p "$TC_STAGE"
 tar -xzf "$ROOT/proton-clang.tar.gz" -C "$TC_STAGE"
-tc_clang="$(find "$TC_STAGE" -maxdepth 5 -type f -path '*/bin/clang' | head -n1)"
+tc_clang="$(find "$TC_STAGE" -maxdepth 5 -path '*/bin/clang' | head -n1)"
 if [ -z "$tc_clang" ]; then
     echo "Toolchain archive top-level entries:"
     ls -la "$TC_STAGE"

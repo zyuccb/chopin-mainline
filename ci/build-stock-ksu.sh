@@ -36,9 +36,17 @@ ksu_dir="$(find "$ROOT" -maxdepth 1 -type d -name 'KernelSU-*' | head -n1)"
 
 log "Pinned proton-clang"
 fetch "$TOOLCHAIN_URL" "$ROOT/proton-clang.tar.gz"
-tar -xzf "$ROOT/proton-clang.tar.gz" -C "$ROOT"
-tc_dir="$(find "$ROOT" -maxdepth 1 -type d -name 'proton-clang-*' | head -n1)"
-[ -n "$tc_dir" ] || die "toolchain directory not found"
+TC_STAGE="$ROOT/toolchain-src"
+rm -rf "$TC_STAGE"
+mkdir -p "$TC_STAGE"
+tar -xzf "$ROOT/proton-clang.tar.gz" -C "$TC_STAGE"
+tc_clang="$(find "$TC_STAGE" -maxdepth 5 -type f -path '*/bin/clang' | head -n1)"
+if [ -z "$tc_clang" ]; then
+    echo "Toolchain archive top-level entries:"
+    ls -la "$TC_STAGE"
+    die "toolchain bin/clang not found"
+fi
+tc_dir="$(dirname "$(dirname "$tc_clang")")"
 mv "$tc_dir" "$ROOT/toolchain"
 [ -x "$ROOT/toolchain/bin/clang" ] || die "toolchain/bin/clang missing"
 
